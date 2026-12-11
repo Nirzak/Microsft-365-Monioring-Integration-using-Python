@@ -81,9 +81,9 @@ scrape_configs:
 
 | Metric | Type | Labels | Description |
 |---|---|---|---|
-| `m365_collector_up` | Gauge | `job` | `1` if last collection succeeded, `0` otherwise |
-| `m365_collector_errors_total` | Counter | `job` | Total collection errors |
-| `m365_collector_last_success_timestamp` | Gauge | `job` | Unix timestamp of last successful run |
+| `m365_collector_up` | Gauge | `collector` | `1` if last collection succeeded, `0` otherwise |
+| `m365_collector_errors_total` | Counter | `collector` | Total collection errors |
+| `m365_collector_last_success_timestamp` | Gauge | `collector` | Unix timestamp of last successful run |
 | `m365_license_consumed_units` | Gauge | `sku`, `sku_id` | Assigned/consumed license units |
 | `m365_license_prepaid_units` | Gauge | `sku`, `sku_id` | Enabled prepaid license units |
 | `m365_license_available_units` | Gauge | `sku`, `sku_id` | Remaining available license units |

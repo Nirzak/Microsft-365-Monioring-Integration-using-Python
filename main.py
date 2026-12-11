@@ -65,17 +65,17 @@ MAIL_DIGEST_INTERVAL_SECONDS = int(os.environ.get("MAIL_DIGEST_INTERVAL_SECONDS"
 collect_errors = Counter(
     "m365_collector_errors_total",
     "Total collection errors",
-    ["job"],
+    ["collector"],
 )
 last_collect_timestamp = Gauge(
     "m365_collector_last_success_timestamp",
     "Unix timestamp of last successful collection",
-    ["job"],
+    ["collector"],
 )
 collector_up = Gauge(
     "m365_collector_up",
     "Whether the last collection run succeeded (1=up, 0=down)",
-    ["job"],
+    ["collector"],
 )
 
 _stop_event = threading.Event()
@@ -95,12 +95,12 @@ def _run_loop(
         try:
             token = get_access_token()
             fn(token)
-            last_collect_timestamp.labels(job=job_name).set(time.time())
-            collector_up.labels(job=job_name).set(1)
+            last_collect_timestamp.labels(collector=job_name).set(time.time())
+            collector_up.labels(collector=job_name).set(1)
         except Exception as e:
             logger.error("%s error: %s", job_name, e)
-            collect_errors.labels(job=job_name).inc()
-            collector_up.labels(job=job_name).set(0)
+            collect_errors.labels(collector=job_name).inc()
+            collector_up.labels(collector=job_name).set(0)
         _stop_event.wait(interval_seconds)
 
 

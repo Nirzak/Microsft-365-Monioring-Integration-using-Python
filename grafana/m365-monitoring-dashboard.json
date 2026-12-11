@@ -109,22 +109,22 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 1 },
+      "gridPos": { "h": 3, "w": 24, "x": 0, "y": 1 },
       "id": 2,
       "options": {
         "colorMode": "background",
         "graphMode": "none",
         "justifyMode": "center",
-        "orientation": "auto",
+        "orientation": "vertical",
         "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
-        "textMode": "auto"
+        "textMode": "value_and_name"
       },
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
           "expr": "m365_collector_up",
           "instant": true,
-          "legendFormat": "{{job}}",
+          "legendFormat": "{{collector}}",
           "refId": "A"
         }
       ],
@@ -147,7 +147,7 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 4, "w": 3, "x": 6, "y": 1 },
+      "gridPos": { "h": 4, "w": 4, "x": 0, "y": 4 },
       "id": 3,
       "options": {
         "colorMode": "value",
@@ -179,7 +179,7 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 4, "w": 3, "x": 9, "y": 1 },
+      "gridPos": { "h": 4, "w": 4, "x": 4, "y": 4 },
       "id": 4,
       "options": {
         "colorMode": "value",
@@ -215,7 +215,7 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 4, "w": 3, "x": 12, "y": 1 },
+      "gridPos": { "h": 4, "w": 4, "x": 8, "y": 4 },
       "id": 5,
       "options": {
         "colorMode": "background",
@@ -252,7 +252,7 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 4, "w": 3, "x": 15, "y": 1 },
+      "gridPos": { "h": 4, "w": 4, "x": 12, "y": 4 },
       "id": 6,
       "options": {
         "colorMode": "background",
@@ -286,7 +286,7 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 4, "w": 3, "x": 18, "y": 1 },
+      "gridPos": { "h": 4, "w": 4, "x": 16, "y": 4 },
       "id": 7,
       "options": {
         "colorMode": "value",
@@ -324,7 +324,7 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 4, "w": 3, "x": 21, "y": 1 },
+      "gridPos": { "h": 4, "w": 4, "x": 20, "y": 4 },
       "id": 8,
       "options": {
         "colorMode": "value",
@@ -347,7 +347,7 @@
     },
     {
       "collapsed": false,
-      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 5 },
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 8 },
       "id": 9,
       "panels": [],
       "title": "Microsoft 365 Licenses",
@@ -371,7 +371,7 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 8, "w": 10, "x": 0, "y": 6 },
+      "gridPos": { "h": 8, "w": 10, "x": 0, "y": 9 },
       "id": 10,
       "options": {
         "displayMode": "gradient",
@@ -406,7 +406,7 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 8, "w": 14, "x": 10, "y": 6 },
+      "gridPos": { "h": 8, "w": 14, "x": 10, "y": 9 },
       "id": 11,
       "options": {
         "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true },
@@ -450,7 +450,7 @@
           }
         ]
       },
-      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 14 },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 17 },
       "id": 12,
       "options": {
         "showHeader": true,
@@ -459,28 +459,28 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-          "expr": "m365_license_consumed_units{sku=~\"$sku\"}",
+          "expr": "sum by (sku) (m365_license_consumed_units{sku=~\"$sku\"})",
           "format": "table",
           "instant": true,
           "refId": "A"
         },
         {
           "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-          "expr": "m365_license_prepaid_units{sku=~\"$sku\"}",
+          "expr": "sum by (sku) (m365_license_prepaid_units{sku=~\"$sku\"})",
           "format": "table",
           "instant": true,
           "refId": "B"
         },
         {
           "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-          "expr": "m365_license_available_units{sku=~\"$sku\"}",
+          "expr": "sum by (sku) (m365_license_available_units{sku=~\"$sku\"})",
           "format": "table",
           "instant": true,
           "refId": "C"
         },
         {
           "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-          "expr": "m365_license_utilization_percent{sku=~\"$sku\"}",
+          "expr": "sum by (sku) (m365_license_utilization_percent{sku=~\"$sku\"})",
           "format": "table",
           "instant": true,
           "refId": "D"
@@ -488,17 +488,16 @@
       ],
       "title": "License Inventory",
       "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": { "pattern": "^(sku|Value.*)$" }
+          }
+        },
         { "id": "merge", "options": {} },
         {
           "id": "organize",
           "options": {
-            "excludeByName": {
-              "Time": true,
-              "__name__": true,
-              "instance": true,
-              "job": true,
-              "sku_id": true
-            },
             "indexByName": {
               "sku": 0,
               "Value #A": 1,
@@ -520,7 +519,7 @@
     },
     {
       "collapsed": false,
-      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 22 },
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 25 },
       "id": 13,
       "panels": [],
       "title": "Entra ID Directory & App Credential Expiry",
@@ -557,7 +556,7 @@
           }
         ]
       },
-      "gridPos": { "h": 8, "w": 14, "x": 0, "y": 23 },
+      "gridPos": { "h": 8, "w": 14, "x": 0, "y": 26 },
       "id": 14,
       "options": {
         "showHeader": true,
@@ -606,6 +605,7 @@
       "fieldConfig": {
         "defaults": {
           "decimals": 0,
+          "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [{ "color": "blue", "value": null }]
@@ -613,10 +613,11 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 4, "w": 10, "x": 14, "y": 23 },
+      "gridPos": { "h": 4, "w": 10, "x": 14, "y": 26 },
       "id": 15,
       "options": {
-        "displayMode": "gradient",
+        "displayMode": "basic",
+        "namePlacement": "left",
         "orientation": "horizontal",
         "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
         "showUnfilled": true
@@ -638,6 +639,7 @@
       "fieldConfig": {
         "defaults": {
           "decimals": 0,
+          "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [{ "color": "purple", "value": null }]
@@ -645,10 +647,11 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 4, "w": 7, "x": 14, "y": 27 },
+      "gridPos": { "h": 4, "w": 7, "x": 14, "y": 30 },
       "id": 16,
       "options": {
-        "displayMode": "gradient",
+        "displayMode": "basic",
+        "namePlacement": "left",
         "orientation": "horizontal",
         "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
         "showUnfilled": true
@@ -677,7 +680,7 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 4, "w": 3, "x": 21, "y": 27 },
+      "gridPos": { "h": 4, "w": 3, "x": 21, "y": 30 },
       "id": 17,
       "options": {
         "colorMode": "value",
@@ -700,7 +703,7 @@
     },
     {
       "collapsed": false,
-      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 31 },
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 34 },
       "id": 18,
       "panels": [],
       "title": "M365 Service Health & Usage Reports",
@@ -743,7 +746,7 @@
           }
         ]
       },
-      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 32 },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 35 },
       "id": 19,
       "options": {
         "showHeader": true,
@@ -789,6 +792,7 @@
       "fieldConfig": {
         "defaults": {
           "decimals": 0,
+          "min": 0,
           "noValue": "0",
           "thresholds": {
             "mode": "absolute",
@@ -800,7 +804,7 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 8, "w": 6, "x": 8, "y": 32 },
+      "gridPos": { "h": 8, "w": 6, "x": 8, "y": 35 },
       "id": 20,
       "options": {
         "displayMode": "gradient",
@@ -825,6 +829,7 @@
       "fieldConfig": {
         "defaults": {
           "decimals": 0,
+          "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [{ "color": "green", "value": null }]
@@ -832,7 +837,7 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 4, "w": 10, "x": 14, "y": 32 },
+      "gridPos": { "h": 4, "w": 10, "x": 14, "y": 35 },
       "id": 21,
       "options": {
         "displayMode": "gradient",
@@ -867,7 +872,7 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 4, "w": 10, "x": 14, "y": 36 },
+      "gridPos": { "h": 4, "w": 10, "x": 14, "y": 39 },
       "id": 22,
       "options": {
         "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true },
@@ -886,7 +891,7 @@
     },
     {
       "collapsed": false,
-      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 40 },
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 43 },
       "id": 23,
       "panels": [],
       "title": "Entra ID Sign-In Activity",
@@ -906,7 +911,7 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 8, "w": 14, "x": 0, "y": 41 },
+      "gridPos": { "h": 8, "w": 14, "x": 0, "y": 44 },
       "id": 24,
       "options": {
         "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true },
@@ -915,7 +920,8 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-          "expr": "sum by (type, status) (increase(m365_signin_events_total[$__rate_interval]))",
+          "expr": "sum by (type, status) (increase(m365_signin_events_total[15m]))",
+          "interval": "5m",
           "legendFormat": "{{type}} ({{status}})",
           "refId": "A"
         }
@@ -938,7 +944,7 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 8, "w": 10, "x": 14, "y": 41 },
+      "gridPos": { "h": 8, "w": 10, "x": 14, "y": 44 },
       "id": 25,
       "options": {
         "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true },
@@ -960,6 +966,7 @@
       "fieldConfig": {
         "defaults": {
           "decimals": 0,
+          "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [{ "color": "blue", "value": null }]
@@ -967,7 +974,7 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 49 },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 52 },
       "id": 26,
       "options": {
         "displayMode": "gradient",
@@ -992,6 +999,7 @@
       "fieldConfig": {
         "defaults": {
           "decimals": 0,
+          "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [{ "color": "purple", "value": null }]
@@ -999,7 +1007,7 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 49 },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 52 },
       "id": 27,
       "options": {
         "displayMode": "gradient",
@@ -1025,7 +1033,7 @@
         "defaults": { "decimals": 0 },
         "overrides": []
       },
-      "gridPos": { "h": 8, "w": 10, "x": 0, "y": 57 },
+      "gridPos": { "h": 8, "w": 10, "x": 0, "y": 60 },
       "id": 28,
       "options": {
         "legend": { "displayMode": "table", "placement": "right", "showLegend": true },
@@ -1047,14 +1055,16 @@
     },
     {
       "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "description": "Failed Entra ID sign-ins by error code since collector start. Empty when 0 failures have occurred.",
       "fieldConfig": {
         "defaults": {
           "custom": { "align": "auto", "inspect": false },
-          "decimals": 0
+          "decimals": 0,
+          "noValue": "0"
         },
         "overrides": []
       },
-      "gridPos": { "h": 8, "w": 14, "x": 10, "y": 57 },
+      "gridPos": { "h": 8, "w": 14, "x": 10, "y": 60 },
       "id": 29,
       "options": {
         "showHeader": true,
@@ -1063,13 +1073,13 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-          "expr": "round(sum by (error_code, app) (increase(m365_signin_error_codes_total[$__range]))) > 0",
+          "expr": "sum by (error_code, app) (m365_signin_error_codes_total)",
           "format": "table",
           "instant": true,
           "refId": "A"
         }
       ],
-      "title": "Failed Sign-Ins by Error Code (Range)",
+      "title": "Failed Sign-Ins by Error Code (Total)",
       "transformations": [
         {
           "id": "organize",
@@ -1087,7 +1097,7 @@
     },
     {
       "collapsed": false,
-      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 65 },
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 68 },
       "id": 30,
       "panels": [],
       "title": "Automated Workload Activity (Snapshots & Mail Digest)",
@@ -1106,7 +1116,7 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 66 },
+      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 69 },
       "id": 31,
       "options": {
         "colorMode": "value",
@@ -1141,7 +1151,7 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 5, "w": 6, "x": 6, "y": 66 },
+      "gridPos": { "h": 5, "w": 6, "x": 6, "y": 69 },
       "id": 32,
       "options": {
         "colorMode": "value",
@@ -1175,7 +1185,7 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 5, "w": 6, "x": 12, "y": 66 },
+      "gridPos": { "h": 5, "w": 6, "x": 12, "y": 69 },
       "id": 33,
       "options": {
         "colorMode": "value",
@@ -1210,7 +1220,7 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 5, "w": 6, "x": 18, "y": 66 },
+      "gridPos": { "h": 5, "w": 6, "x": 18, "y": 69 },
       "id": 34,
       "options": {
         "colorMode": "value",
@@ -1264,6 +1274,6 @@
   "timezone": "browser",
   "title": "Microsoft 365 Monitoring",
   "uid": "m365-monitoring-prom",
-  "version": 2,
+  "version": 3,
   "weekStart": ""
 }
