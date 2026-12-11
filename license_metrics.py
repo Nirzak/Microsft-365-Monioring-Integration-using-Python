@@ -3,6 +3,7 @@ import requests
 from prometheus_client import Gauge
 
 from auth import get_http_session
+import collector_state
 
 logger = logging.getLogger(__name__)
 
@@ -61,6 +62,7 @@ def fetch_and_update_license_metrics(token: str) -> None:
     license_available.clear()
     license_utilization_pct.clear()
 
+    sku_summaries: list[dict] = []
     for sku in skus:
         sku_name = sku.get("skuPartNumber") or "UNKNOWN"
         sku_id = sku.get("skuId") or ""
@@ -78,6 +80,14 @@ def fetch_and_update_license_metrics(token: str) -> None:
         license_available.labels(**labels).set(available)
         license_utilization_pct.labels(**labels).set(utilization)
 
+        sku_summaries.append({
+            "sku": sku_name,
+            "consumed": consumed,
+            "prepaid": prepaid,
+            "available": available,
+            "utilization_percent": utilization,
+        })
+
         logger.debug(
             "SKU %s — consumed: %d, prepaid: %d, utilization: %.1f%%",
             sku_name,
@@ -85,3 +95,5 @@ def fetch_and_update_license_metrics(token: str) -> None:
             prepaid,
             utilization,
         )
+
+    collector_state.update_section("licenses", {"skus": sku_summaries})

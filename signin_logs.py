@@ -5,6 +5,7 @@ import requests
 from prometheus_client import Counter, Gauge
 
 from auth import get_http_session
+import collector_state
 
 logger = logging.getLogger(__name__)
 
@@ -192,6 +193,17 @@ def fetch_and_update_signin_metrics(
 
     signin_unique_users_window.labels(type="interactive").set(len(unique_users["interactive"]))
     signin_unique_users_window.labels(type="non_interactive").set(len(unique_users["non_interactive"]))
+
+    collector_state.update_section(
+        "signins",
+        {
+            "interactive_fetched": len(interactive_entries),
+            "non_interactive_fetched": len(non_interactive_entries),
+            "new_events": new_events,
+            "unique_users_interactive": len(unique_users["interactive"]),
+            "unique_users_non_interactive": len(unique_users["non_interactive"]),
+        },
+    )
 
     logger.info(
         "Sign-in sync — fetched: %d interactive, %d non-interactive | new: %d | unique users: %d/%d",
