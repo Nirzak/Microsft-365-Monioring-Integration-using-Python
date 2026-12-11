@@ -2,6 +2,8 @@ import logging
 import requests
 from prometheus_client import Gauge
 
+from auth import get_http_session
+
 logger = logging.getLogger(__name__)
 
 GRAPH_BASE = "https://graph.microsoft.com/v1.0"
@@ -31,29 +33,41 @@ license_utilization_pct = Gauge(
 
 def fetch_and_update_license_metrics(token: str) -> None:
     """
-    Fetch subscribed SKUs from Graph API and update Prometheus gauges.
+    Fetch subscribed SKUs from Graph API (following pagination) and update Prometheus gauges.
     Requires: Organization.Read.All (or LicenseAssignment.ReadWrite.All)
     """
-    url = f"{GRAPH_BASE}/subscribedSkus"
+    url: str | None = f"{GRAPH_BASE}/subscribedSkus"
     headers = {"Authorization": f"Bearer {token}"}
+    session = get_http_session()
 
-    try:
-        resp = requests.get(url, headers=headers, timeout=30)
-        resp.raise_for_status()
-    except requests.RequestException as e:
-        logger.error("Graph API license fetch failed: %s", e)
-        raise
+    skus: list[dict] = []
+    while url:
+        try:
+            resp = session.get(url, headers=headers, timeout=30)
+            resp.raise_for_status()
+        except requests.RequestException as e:
+            logger.error("Graph API license fetch failed: %s", e)
+            raise
 
-    skus = resp.json().get("value", [])
+        data = resp.json()
+        skus.extend(data.get("value", []))
+        url = data.get("@odata.nextLink")
+
     logger.info("Fetched %d license SKUs", len(skus))
 
-    for sku in skus:
-        sku_name = sku.get("skuPartNumber", "UNKNOWN")
-        sku_id = sku.get("skuId", "")
+    # Clear stale SKU labels only after full fetch succeeds
+    license_consumed.clear()
+    license_prepaid.clear()
+    license_available.clear()
+    license_utilization_pct.clear()
 
-        consumed = sku.get("consumedUnits", 0)
-        prepaid_obj = sku.get("prepaidUnits", {})
-        prepaid = prepaid_obj.get("enabled", 0)
+    for sku in skus:
+        sku_name = sku.get("skuPartNumber") or "UNKNOWN"
+        sku_id = sku.get("skuId") or ""
+
+        consumed = sku.get("consumedUnits") or 0
+        prepaid_obj = sku.get("prepaidUnits") or {}
+        prepaid = prepaid_obj.get("enabled") or 0
         available = max(prepaid - consumed, 0)
         utilization = round((consumed / prepaid * 100), 2) if prepaid > 0 else 0.0
 
@@ -66,5 +80,8 @@ def fetch_and_update_license_metrics(token: str) -> None:
 
         logger.debug(
             "SKU %s — consumed: %d, prepaid: %d, utilization: %.1f%%",
-            sku_name, consumed, prepaid, utilization,
+            sku_name,
+            consumed,
+            prepaid,
+            utilization,
         )

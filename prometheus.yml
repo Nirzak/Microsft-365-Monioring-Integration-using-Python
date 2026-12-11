@@ -1,8 +1,6 @@
-global:
-  scrape_interval: 60s
-  evaluation_interval: 60s
-
+# Add this job under `scrape_configs:` in your existing Prometheus configuration
 scrape_configs:
   - job_name: m365_collector
+    scrape_interval: 60s
     static_configs:
-      - targets: ["collector:8000"]
+      - targets: ["<collector-host>:8000"]
